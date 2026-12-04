@@ -89,7 +89,7 @@ def test_link_scanner_skips_code_and_finds_links(tmp_path: Path) -> None:
 @pytest.mark.parametrize("package", NPM_PACKAGES, ids=ids(NPM_PACKAGES))
 def test_npm_repository_fields(package: Path) -> None:
     manifest = read_package_json(package)
-    # npm --provenance rejects a publish whose repository does not match the workflow's repository.
+    # npm trusted publishing rejects a publish whose repository does not match the workflow's repository.
     assert manifest["repository"] == {"type": "git", "url": f"git+{REPO_URL}.git", "directory": rel(package)}
     assert manifest["homepage"] == f"{REPO_URL}/tree/{DEFAULT_BRANCH}/{rel(package)}#readme"
     assert manifest["bugs"] == {"url": f"{REPO_URL}/issues"}

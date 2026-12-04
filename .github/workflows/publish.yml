@@ -1,15 +1,24 @@
 name: Publish
 
 # Publishes every package at the version in its manifest when a GitHub release is
-# published.
+# published. A version already on the registry is skipped, so re-running a partly
+# failed release, or releasing after publishing a first version by hand, is safe.
 #
-# npm: an NPM_TOKEN repository secret with publish rights on the @tingping scope.
-#   --provenance checks that each package.json "repository" points at this repository.
+# Both registries use trusted publishing (OIDC): no tokens or secrets are stored.
 #
-# PyPI: trusted publishing, no token. On pypi.org add a (pending) trusted publisher for
-#   both tingping-core and tingping-producer with owner "johnanishg", repository
-#   "tingping", workflow "publish.yml" and environment "pypi", and create the "pypi"
-#   environment under this repository's Settings > Environments.
+# npm: a trusted publisher can only be added to a package that already exists, so
+#   publish each package's first version by hand (from npm/: `npm publish -w <dir>
+#   --access public`, client-core first). Then, on npmjs.com, add a GitHub Actions
+#   trusted publisher to each of the five packages: owner "johnanishg", repository
+#   "tingping", workflow "publish.yml", no environment. A new trusted publisher expires
+#   unless a publish through it succeeds within 2 days, so add them shortly before the
+#   release that will use them. npm attaches provenance automatically and checks that
+#   each package.json "repository" matches this repository.
+#
+# PyPI: on pypi.org add a (pending) trusted publisher for both tingping-core and
+#   tingping-producer: owner "johnanishg", repository "tingping", workflow
+#   "publish.yml", environment "pypi". Create the "pypi" environment under this
+#   repository's Settings > Environments.
 
 on:
   release:
@@ -23,28 +32,39 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
-      id-token: write   # npm provenance
+      id-token: write   # trusted publishing (OIDC); provenance comes with it
     defaults:
       run:
         working-directory: npm
     steps:
       - uses: actions/checkout@v4
+      # No dependency cache in a release job: a poisoned cache would end up in the published files.
       - uses: actions/setup-node@v4
         with:
           node-version: '24.x'
           registry-url: 'https://registry.npmjs.org'
-          cache: npm
-          cache-dependency-path: npm/package-lock.json
+      - name: npm 11.5.1 or newer (required for trusted publishing)
+        run: |
+          required=11.5.1
+          if [ "$(printf '%s\n' "$required" "$(npm --version)" | sort -V | head -n 1)" != "$required" ]; then
+            npm install --global "npm@^$required"
+          fi
+          npm --version
       - run: npm ci
       - run: npm run build
       - run: npm run typecheck
       - run: npm test
-      - name: Publish (dependency order)
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Publish (dependencies first; versions already on npm are skipped)
         run: |
           for pkg in client-core core producer client-web client-mobile; do
-            npm publish --workspace "$pkg" --access public --provenance
+            name=$(node -p "require('./$pkg/package.json').name")
+            version=$(node -p "require('./$pkg/package.json').version")
+            status=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/${name/\//%2f}/$version")
+            case "$status" in
+              200) echo "$name@$version is already on npm; skipping" ;;
+              404) npm publish --workspace "$pkg" --access public ;;
+              *) echo "::error::could not check $name@$version on npm (HTTP $status)"; exit 1 ;;
+            esac
           done
 
   pypi-build:
@@ -89,3 +109,5 @@ jobs:
           name: dist-${{ matrix.package }}
           path: dist/
       - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true

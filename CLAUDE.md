@@ -57,7 +57,7 @@ tingping is a self-hosted, database-agnostic push notification system: an open-s
    - Every published package:
      - carries byte-identical copies of the root `LICENSE` and `NOTICE`, listed in its npm `files` or its `license-files` and sdist `include`;
      - declares `Apache-2.0` with InnvoSols Technologies as author;
-     - points npm `repository` (with `directory`), `homepage` and `bugs`, or PyPI `[project.urls]`, at the repository. `npm publish --provenance` refuses a mismatched `repository`.
+     - points npm `repository` (with `directory`), `homepage` and `bugs`, or PyPI `[project.urls]`, at the repository. npm trusted publishing refuses a mismatched `repository`.
    - Package READMEs are rendered on npmjs.com and pypi.org, where relative links break, so they link absolutely (`https://github.com/johnanishg/tingping/blob/main/...`). Other Markdown may link relatively.
    - `tests/repo` checks all of this, including that every link into the repository names a file that exists. A new package copies the files and metadata of an existing one.
 
@@ -129,3 +129,9 @@ Fill in `.github/pull_request_template.md`. CI runs:
 - the npm build, typecheck and tests on Node 22 and 24;
 - ruff, mypy and pytest for both PyPI packages on Python 3.10–3.14;
 - the contract and interop suites.
+
+## Releasing
+
+1. Bump the version in each package that changed: `npm/<pkg>/package.json` and `pypi/<pkg>/pyproject.toml`. Its `__version__` and `PRODUCER_VERSION` constants must match, and `tests/repo/test_versions.py` fails until they do.
+2. Publish a GitHub release. `.github/workflows/publish.yml` publishes every package whose version is not yet on its registry, npm dependencies first.
+3. Both registries use trusted publishing (OIDC), so the repository holds no tokens. The workflow's header comment lists the one-time registry setup.
