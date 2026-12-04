@@ -4,7 +4,8 @@ from __future__ import annotations
 
 import re
 
-from repo_layout import ROOT, npm_packages, pypi_packages, read_package_json
+import pytest
+from repo_layout import ROOT, npm_packages, pypi_packages, read_package_json, read_pyproject
 
 WORKFLOW = (ROOT / ".github" / "workflows" / "publish.yml").read_text("utf-8")
 RUNTIME_DEPENDENCY_FIELDS = ("dependencies", "peerDependencies", "optionalDependencies")
@@ -40,6 +41,18 @@ def test_pypi_build_and_publish_cover_every_package() -> None:
     assert len(matrices) == 2, "expected the pypi-build and pypi-publish matrices"
     for matrix in matrices:
         assert [name.strip() for name in matrix.split(",")] == [package.name for package in pypi_packages()]
+
+
+def test_each_pypi_project_publishes_from_its_own_environment() -> None:
+    # PyPI refuses two pending publishers with the same owner, repository, workflow and environment.
+    pytest.importorskip("tomllib")  # Python 3.11+; CI runs this suite on 3.14
+    assert "name: pypi-${{ matrix.package }}" in WORKFLOW
+    assert "url: https://pypi.org/p/tingping-${{ matrix.package }}" in WORKFLOW
+    for package in pypi_packages():
+        project = read_pyproject(package)["project"]["name"]
+        assert project == f"tingping-{package.name}"
+        setup_line = rf'^#\s+{re.escape(project)}\s+environment "pypi-{package.name}"$'
+        assert re.search(setup_line, WORKFLOW, re.MULTILINE), f"setup notes miss {project}"
 
 
 def test_both_registries_use_trusted_publishing_only() -> None:

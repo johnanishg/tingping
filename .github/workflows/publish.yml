@@ -15,10 +15,13 @@ name: Publish
 #   release that will use them. npm attaches provenance automatically and checks that
 #   each package.json "repository" matches this repository.
 #
-# PyPI: on pypi.org add a (pending) trusted publisher for both tingping-core and
-#   tingping-producer: owner "johnanishg", repository "tingping", workflow
-#   "publish.yml", environment "pypi". Create the "pypi" environment under this
-#   repository's Settings > Environments.
+# PyPI: on pypi.org add a (pending) trusted publisher for each project, with owner
+#   "johnanishg", repository "tingping" and workflow "publish.yml":
+#     tingping-core      environment "pypi-core"
+#     tingping-producer  environment "pypi-producer"
+#   Each project needs its own environment because PyPI refuses two pending publishers
+#   with identical settings. Create both environments under this repository's
+#   Settings > Environments.
 
 on:
   release:
@@ -97,7 +100,11 @@ jobs:
   pypi-publish:
     needs: pypi-build
     runs-on: ubuntu-latest
-    environment: pypi
+    # One environment per project: PyPI refuses two pending publishers with the same
+    # owner, repository, workflow and environment.
+    environment:
+      name: pypi-${{ matrix.package }}
+      url: https://pypi.org/p/tingping-${{ matrix.package }}
     permissions:
       id-token: write   # trusted publishing
     strategy:
