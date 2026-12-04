@@ -1,0 +1,64 @@
+{
+  "description": "WebSocket frames (PROTOCOL.md §6). 'notification_frames' build a NOTIFICATION frame from a normalized dispatch; 'client_frames' parse raw client text.",
+  "notification_frames": [
+    {
+      "name": "full notification",
+      "dispatch": {
+        "id": "evt_01J8X9Z2A4",
+        "target": { "user_id": "usr_101", "tenant_id": null, "topic": null },
+        "notification": { "title": "Payment Received", "body": "Invoice #INV-2045 settled for ₹45,000", "icon": "https://portal.example.com/icon.png", "click_action": "/invoices/INV-2045" },
+        "data": { "voucher_id": "INV-2045" },
+        "options": { "collapse_key": "comp_99_receipts", "collapse_window_ms": 3000, "ttl_seconds": 86400, "priority": "high" }
+      },
+      "message_id": "msg_01J8XA0000000000000000000",
+      "timestamp": 1735689600000,
+      "collapsed_count": 50,
+      "frame": {
+        "type": "NOTIFICATION",
+        "message_id": "msg_01J8XA0000000000000000000",
+        "event_id": "evt_01J8X9Z2A4",
+        "collapse_key": "comp_99_receipts",
+        "collapsed_count": 50,
+        "notification": { "title": "Payment Received", "body": "Invoice #INV-2045 settled for ₹45,000", "icon": "https://portal.example.com/icon.png", "click_action": "/invoices/INV-2045" },
+        "data": { "voucher_id": "INV-2045" },
+        "timestamp": 1735689600000
+      }
+    },
+    {
+      "name": "data-only",
+      "dispatch": {
+        "id": "evt_2",
+        "target": { "user_id": null, "tenant_id": null, "topic": "invoices" },
+        "notification": null,
+        "data": { "sync": true },
+        "options": { "collapse_key": null, "collapse_window_ms": 0, "ttl_seconds": 0, "priority": "normal" }
+      },
+      "message_id": "msg_2",
+      "timestamp": 1,
+      "collapsed_count": 1,
+      "frame": {
+        "type": "NOTIFICATION",
+        "message_id": "msg_2",
+        "event_id": "evt_2",
+        "collapse_key": null,
+        "collapsed_count": 1,
+        "notification": null,
+        "data": { "sync": true },
+        "timestamp": 1
+      }
+    }
+  ],
+  "client_frames": [
+    { "name": "ping", "raw": "{\"type\":\"PING\"}", "valid": true, "frame": { "type": "PING" } },
+    { "name": "ping with extra keys", "raw": "{\"type\":\"PING\",\"t\":1}", "valid": true, "frame": { "type": "PING" } },
+    { "name": "ack", "raw": "{\"type\":\"ACK\",\"message_id\":\"msg_9912\"}", "valid": true, "frame": { "type": "ACK", "message_id": "msg_9912" } },
+    { "name": "ack without message_id", "raw": "{\"type\":\"ACK\"}", "valid": false },
+    { "name": "ack with empty message_id", "raw": "{\"type\":\"ACK\",\"message_id\":\"\"}", "valid": false },
+    { "name": "ack with numeric message_id", "raw": "{\"type\":\"ACK\",\"message_id\":5}", "valid": false },
+    { "name": "unknown type", "raw": "{\"type\":\"HELLO\"}", "valid": false },
+    { "name": "lowercase type", "raw": "{\"type\":\"ping\"}", "valid": false },
+    { "name": "not json", "raw": "PING", "valid": false },
+    { "name": "json array", "raw": "[\"PING\"]", "valid": false },
+    { "name": "json null", "raw": "null", "valid": false }
+  ]
+}

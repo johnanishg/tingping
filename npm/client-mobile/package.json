@@ -1,0 +1,72 @@
+{
+  "name": "@tingping/react-native",
+  "version": "0.1.0",
+  "description": "tingping for React Native: <TingPingProvider/>, useTingPing(), AppState-aware WebSocket with heartbeat and jittered reconnect, APNs token registration hooks.",
+  "license": "Apache-2.0",
+  "author": "InnvoSols Technologies",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnanishg/tingping.git",
+    "directory": "npm/client-mobile"
+  },
+  "homepage": "https://github.com/johnanishg/tingping/tree/main/npm/client-mobile#readme",
+  "bugs": {
+    "url": "https://github.com/johnanishg/tingping/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "react-native": "./dist/esm/index.js",
+  "exports": {
+    ".": {
+      "react-native": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "clean": "node ../scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node ../scripts/post-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tingping/client-core": "^0.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=18",
+    "react-native": ">=0.72"
+  },
+  "keywords": [
+    "push",
+    "notifications",
+    "react-native",
+    "websocket",
+    "apns",
+    "android"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@tingping/core": "^0.1.0"
+  }
+}

@@ -1,0 +1,84 @@
+{
+  "description": "POST /devices/register and /devices/unregister body validation (PROTOCOL.md §4.1, §4.2). Macros: {\"$repeat\": [s, n]}.",
+  "register": [
+    {
+      "name": "spec example (web with subscription)",
+      "valid": true,
+      "input": {
+        "user_id": "usr_101",
+        "tenant_id": "comp_99",
+        "platform": "web",
+        "token": "device_or_endpoint_unique_id",
+        "subscription": {
+          "endpoint": "https://updates.push.services.mozilla.com/wpush/v2/abc",
+          "expirationTime": null,
+          "keys": {
+            "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM=",
+            "auth": "tBHItJI5svbpez7KI4CCXg=="
+          }
+        },
+        "topics": ["invoices", "payments"],
+        "device_meta": { "os": "Windows 11", "app_version": "1.0.0" }
+      },
+      "normalized": {
+        "user_id": "usr_101",
+        "tenant_id": "comp_99",
+        "platform": "web",
+        "token": "device_or_endpoint_unique_id",
+        "subscription": {
+          "endpoint": "https://updates.push.services.mozilla.com/wpush/v2/abc",
+          "keys": {
+            "p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM=",
+            "auth": "tBHItJI5svbpez7KI4CCXg=="
+          }
+        },
+        "topics": ["invoices", "payments"],
+        "device_meta": { "os": "Windows 11", "app_version": "1.0.0" },
+        "encryption_key": null
+      }
+    },
+    {
+      "name": "minimal android device",
+      "valid": true,
+      "input": { "user_id": "u1", "platform": "android", "token": "dev_88" },
+      "normalized": { "user_id": "u1", "tenant_id": null, "platform": "android", "token": "dev_88", "subscription": null, "topics": [], "device_meta": {}, "encryption_key": null }
+    },
+    {
+      "name": "ios with encryption key, duplicate topics removed, nulls accepted",
+      "valid": true,
+      "input": { "user_id": "u1", "tenant_id": null, "platform": "ios", "token": "a1b2c3", "subscription": null, "topics": ["a", "b", "a"], "device_meta": null, "encryption_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=" },
+      "normalized": { "user_id": "u1", "tenant_id": null, "platform": "ios", "token": "a1b2c3", "subscription": null, "topics": ["a", "b"], "device_meta": {}, "encryption_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=" }
+    },
+    {
+      "name": "http endpoint allowed for local development",
+      "valid": true,
+      "input": { "user_id": "u1", "platform": "web", "token": "t", "subscription": { "endpoint": "http://localhost:8080/push/1", "keys": { "p256dh": "p", "auth": "a" } } },
+      "normalized": { "user_id": "u1", "tenant_id": null, "platform": "web", "token": "t", "subscription": { "endpoint": "http://localhost:8080/push/1", "keys": { "p256dh": "p", "auth": "a" } }, "topics": [], "device_meta": {}, "encryption_key": null }
+    },
+    { "name": "not an object", "valid": false, "input": ["u1"] },
+    { "name": "missing user_id", "valid": false, "input": { "platform": "web", "token": "t" } },
+    { "name": "user_id too long", "valid": false, "input": { "user_id": { "$repeat": ["u", 257] }, "platform": "web", "token": "t" } },
+    { "name": "empty tenant_id", "valid": false, "input": { "user_id": "u1", "tenant_id": "", "platform": "web", "token": "t" } },
+    { "name": "unknown platform", "valid": false, "input": { "user_id": "u1", "platform": "windows", "token": "t" } },
+    { "name": "missing token", "valid": false, "input": { "user_id": "u1", "platform": "web" } },
+    { "name": "token too long", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": { "$repeat": ["t", 4097] } } },
+    { "name": "subscription on ios", "valid": false, "input": { "user_id": "u1", "platform": "ios", "token": "t", "subscription": { "endpoint": "https://x", "keys": { "p256dh": "p", "auth": "a" } } } },
+    { "name": "subscription endpoint not http(s)", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "subscription": { "endpoint": "ftp://x", "keys": { "p256dh": "p", "auth": "a" } } } },
+    { "name": "subscription missing keys", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "subscription": { "endpoint": "https://x" } } },
+    { "name": "subscription empty auth key", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "subscription": { "endpoint": "https://x", "keys": { "p256dh": "p", "auth": "" } } } },
+    { "name": "topics not an array", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "topics": "invoices" } },
+    { "name": "topic not a string", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "topics": [1] } },
+    { "name": "empty topic", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "topics": [""] } },
+    { "name": "topic too long", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "topics": [{ "$repeat": ["t", 129] }] } },
+    { "name": "device_meta is an array", "valid": false, "input": { "user_id": "u1", "platform": "web", "token": "t", "device_meta": [] } },
+    { "name": "encryption_key wrong length", "valid": false, "input": { "user_id": "u1", "platform": "ios", "token": "t", "encryption_key": "AAECAwQ=" } },
+    { "name": "encryption_key url-safe alphabet", "valid": false, "input": { "user_id": "u1", "platform": "ios", "token": "t", "encryption_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh-=" } }
+  ],
+  "unregister": [
+    { "name": "valid", "valid": true, "input": { "token": "dev_88" }, "normalized": { "token": "dev_88" } },
+    { "name": "missing token", "valid": false, "input": {} },
+    { "name": "empty token", "valid": false, "input": { "token": "" } },
+    { "name": "numeric token", "valid": false, "input": { "token": 7 } },
+    { "name": "not an object", "valid": false, "input": "dev_88" }
+  ]
+}

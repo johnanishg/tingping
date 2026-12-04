@@ -1,0 +1,71 @@
+{
+  "name": "@tingping/web",
+  "version": "0.1.0",
+  "description": "tingping for browsers: <TingPingProvider/>, useTingPing(), Web Push (VAPID) subscription helper and a ready-made service worker.",
+  "license": "Apache-2.0",
+  "author": "InnvoSols Technologies",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnanishg/tingping.git",
+    "directory": "npm/client-web"
+  },
+  "homepage": "https://github.com/johnanishg/tingping/tree/main/npm/client-web#readme",
+  "bugs": {
+    "url": "https://github.com/johnanishg/tingping/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./sw.js": "./dist/sw.js",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": [
+    "./dist/sw.js"
+  ],
+  "scripts": {
+    "clean": "node ../scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node ../scripts/post-build.mjs && node scripts/build-sw.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.sw.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@tingping/client-core": "^0.1.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "keywords": [
+    "push",
+    "notifications",
+    "web-push",
+    "service-worker",
+    "react",
+    "vapid"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

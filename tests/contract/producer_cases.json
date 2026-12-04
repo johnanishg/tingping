@@ -1,0 +1,41 @@
+{
+  "description": "Producer send() → POST /dispatch body. Inputs use Python keyword names; TypeScript maps them to camelCase (user_id → userId, click_action → clickAction, event_id → id, ...). Bodies are compared as parsed JSON. Rules: target always has all three keys; notification is present only when title is given; data defaults to {}; options is present only when at least one option is given and contains only the given options.",
+  "cases": [
+    {
+      "name": "spec python example",
+      "input": { "event_id": "evt_A", "tenant_id": "comp_99", "title": "New Sales Invoice", "body": "Voucher #1042 synced from local agent", "data": { "route": "/vouchers/1042" }, "collapse_key": "comp_99_sync", "collapse_window_ms": 3000 },
+      "body": {
+        "id": "evt_A",
+        "target": { "user_id": null, "tenant_id": "comp_99", "topic": null },
+        "notification": { "title": "New Sales Invoice", "body": "Voucher #1042 synced from local agent" },
+        "data": { "route": "/vouchers/1042" },
+        "options": { "collapse_key": "comp_99_sync", "collapse_window_ms": 3000 }
+      }
+    },
+    {
+      "name": "data-only to a user",
+      "input": { "event_id": "evt_B", "user_id": "usr_101", "data": { "sync_type": "RECEIPT" } },
+      "body": { "id": "evt_B", "target": { "user_id": "usr_101", "tenant_id": null, "topic": null }, "data": { "sync_type": "RECEIPT" } }
+    },
+    {
+      "name": "every field",
+      "input": { "event_id": "evt_C", "user_id": "u", "tenant_id": "t", "topic": "payments", "title": "T", "body": "B", "icon": "https://x/i.png", "click_action": "/go", "data": { "n": 1 }, "collapse_key": "ck", "collapse_window_ms": 0, "ttl_seconds": 60, "priority": "high" },
+      "body": {
+        "id": "evt_C",
+        "target": { "user_id": "u", "tenant_id": "t", "topic": "payments" },
+        "notification": { "title": "T", "body": "B", "icon": "https://x/i.png", "click_action": "/go" },
+        "data": { "n": 1 },
+        "options": { "collapse_key": "ck", "collapse_window_ms": 0, "ttl_seconds": 60, "priority": "high" }
+      }
+    },
+    {
+      "name": "title only",
+      "input": { "event_id": "evt_D", "topic": "news", "title": "Hello" },
+      "body": { "id": "evt_D", "target": { "user_id": null, "tenant_id": null, "topic": "news" }, "notification": { "title": "Hello" }, "data": {} }
+    },
+    { "name": "no target", "input": { "title": "x" }, "error": true },
+    { "name": "neither title nor data", "input": { "user_id": "u" }, "error": true },
+    { "name": "body without title", "input": { "user_id": "u", "body": "x", "data": { "a": 1 } }, "error": true },
+    { "name": "invalid priority", "input": { "user_id": "u", "title": "x", "priority": "urgent" }, "error": true }
+  ]
+}

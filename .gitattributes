@@ -1,0 +1,2 @@
+# Keep LF everywhere (matches .editorconfig), including Windows checkouts with core.autocrlf=true.
+* text=auto eol=lf

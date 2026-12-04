@@ -1,0 +1,31 @@
+{
+  "description": "Producer handling of dispatch responses (PROTOCOL.md §4.5): 'delivered' deletes the outbox row, 'retry' backs off, 'dead' dead-letters. Network errors and timeouts are always 'retry'.",
+  "cases": [
+    { "status": 200, "action": "delivered" },
+    { "status": 202, "action": "delivered" },
+    { "status": 204, "action": "delivered" },
+    { "status": 400, "action": "dead" },
+    { "status": 401, "action": "retry" },
+    { "status": 403, "action": "dead" },
+    { "status": 404, "action": "dead" },
+    { "status": 405, "action": "dead" },
+    { "status": 408, "action": "retry" },
+    { "status": 409, "action": "dead" },
+    { "status": 413, "action": "dead" },
+    { "status": 422, "action": "dead" },
+    { "status": 425, "action": "retry" },
+    { "status": 429, "action": "retry" },
+    { "status": 500, "action": "retry" },
+    { "status": 502, "action": "retry" },
+    { "status": 503, "action": "retry" },
+    { "status": 504, "action": "retry" }
+  ],
+  "retry_after": [
+    { "header": "5", "now_ms": 0, "ms": 5000 },
+    { "header": " 120 ", "now_ms": 0, "ms": 120000 },
+    { "header": "Wed, 01 Jan 2025 00:00:30 GMT", "now_ms": 1735689600000, "ms": 30000 },
+    { "header": "Wed, 01 Jan 2025 00:00:00 GMT", "now_ms": 1735689660000, "ms": 0 },
+    { "header": "soon", "now_ms": 0, "ms": null },
+    { "header": "", "now_ms": 0, "ms": null }
+  ]
+}

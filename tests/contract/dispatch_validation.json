@@ -1,0 +1,158 @@
+{
+  "description": "POST /dispatch body validation (PROTOCOL.md §4.3). 'normalized' is the canonical form after defaults are applied. Macros: {\"$repeat\": [s, n]} expands to s repeated n times.",
+  "cases": [
+    {
+      "name": "spec example",
+      "valid": true,
+      "input": {
+        "id": "evt_01J8X9Z2A4",
+        "target": { "user_id": "usr_101", "tenant_id": null, "topic": null },
+        "notification": {
+          "title": "Payment Received",
+          "body": "Invoice #INV-2045 settled for ₹45,000",
+          "icon": "https://portal.example.com/icon.png",
+          "click_action": "/invoices/INV-2045"
+        },
+        "data": { "voucher_id": "INV-2045", "amount": 45000, "sync_type": "RECEIPT" },
+        "options": { "collapse_key": "comp_99_receipts", "collapse_window_ms": 3000, "ttl_seconds": 86400, "priority": "high" }
+      },
+      "normalized": {
+        "id": "evt_01J8X9Z2A4",
+        "target": { "user_id": "usr_101", "tenant_id": null, "topic": null },
+        "notification": {
+          "title": "Payment Received",
+          "body": "Invoice #INV-2045 settled for ₹45,000",
+          "icon": "https://portal.example.com/icon.png",
+          "click_action": "/invoices/INV-2045"
+        },
+        "data": { "voucher_id": "INV-2045", "amount": 45000, "sync_type": "RECEIPT" },
+        "options": { "collapse_key": "comp_99_receipts", "collapse_window_ms": 3000, "ttl_seconds": 86400, "priority": "high" }
+      }
+    },
+    {
+      "name": "minimal notification gets defaults",
+      "valid": true,
+      "input": { "id": "evt_1", "target": { "user_id": "u1" }, "notification": { "title": "Hi" } },
+      "normalized": {
+        "id": "evt_1",
+        "target": { "user_id": "u1", "tenant_id": null, "topic": null },
+        "notification": { "title": "Hi", "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": null, "collapse_window_ms": 0, "ttl_seconds": 86400, "priority": "normal" }
+      }
+    },
+    {
+      "name": "data-only message to a topic",
+      "valid": true,
+      "input": { "id": "evt_2", "target": { "topic": "invoices" }, "data": { "sync": true } },
+      "normalized": {
+        "id": "evt_2",
+        "target": { "user_id": null, "tenant_id": null, "topic": "invoices" },
+        "notification": null,
+        "data": { "sync": true },
+        "options": { "collapse_key": null, "collapse_window_ms": 0, "ttl_seconds": 86400, "priority": "normal" }
+      }
+    },
+    {
+      "name": "collapse_key without window defaults to 3000 ms",
+      "valid": true,
+      "input": { "id": "evt_3", "target": { "tenant_id": "comp_99" }, "notification": { "title": "Sync" }, "options": { "collapse_key": "comp_99_sync" } },
+      "normalized": {
+        "id": "evt_3",
+        "target": { "user_id": null, "tenant_id": "comp_99", "topic": null },
+        "notification": { "title": "Sync", "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": "comp_99_sync", "collapse_window_ms": 3000, "ttl_seconds": 86400, "priority": "normal" }
+      }
+    },
+    {
+      "name": "collapse_window_ms is ignored without collapse_key",
+      "valid": true,
+      "input": { "id": "evt_4", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_window_ms": 5000 } },
+      "normalized": {
+        "id": "evt_4",
+        "target": { "user_id": "u1", "tenant_id": null, "topic": null },
+        "notification": { "title": "x", "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": null, "collapse_window_ms": 0, "ttl_seconds": 86400, "priority": "normal" }
+      }
+    },
+    {
+      "name": "integral floats are integers, ttl 0 allowed",
+      "valid": true,
+      "input": { "id": "evt_5", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": "k", "collapse_window_ms": 1500.0, "ttl_seconds": 0 } },
+      "normalized": {
+        "id": "evt_5",
+        "target": { "user_id": "u1", "tenant_id": null, "topic": null },
+        "notification": { "title": "x", "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": "k", "collapse_window_ms": 1500, "ttl_seconds": 0, "priority": "normal" }
+      }
+    },
+    {
+      "name": "tenant and topic intersection target",
+      "valid": true,
+      "input": { "id": "evt_6", "target": { "tenant_id": "comp_99", "topic": "payments" }, "notification": { "title": "x", "body": null, "icon": null } },
+      "normalized": {
+        "id": "evt_6",
+        "target": { "user_id": null, "tenant_id": "comp_99", "topic": "payments" },
+        "notification": { "title": "x", "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": null, "collapse_window_ms": 0, "ttl_seconds": 86400, "priority": "normal" }
+      }
+    },
+    {
+      "name": "unknown fields are ignored and null options mean defaults",
+      "valid": true,
+      "input": { "id": "evt_7", "future_field": 1, "target": { "user_id": "u1", "region": "eu" }, "notification": { "title": "x", "badge": 3 }, "data": null, "options": null },
+      "normalized": {
+        "id": "evt_7",
+        "target": { "user_id": "u1", "tenant_id": null, "topic": null },
+        "notification": { "title": "x", "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": null, "collapse_window_ms": 0, "ttl_seconds": 86400, "priority": "normal" }
+      }
+    },
+    {
+      "name": "boundaries: 128-code-point id of emoji, 512-code-point title, max window and ttl",
+      "valid": true,
+      "input": { "id": { "$repeat": ["🔔", 128] }, "target": { "user_id": "u1" }, "notification": { "title": { "$repeat": ["🧾", 512] } }, "options": { "collapse_key": "k", "collapse_window_ms": 60000, "ttl_seconds": 2419200, "priority": "normal" } },
+      "normalized": {
+        "id": { "$repeat": ["🔔", 128] },
+        "target": { "user_id": "u1", "tenant_id": null, "topic": null },
+        "notification": { "title": { "$repeat": ["🧾", 512] }, "body": "", "icon": null, "click_action": null },
+        "data": {},
+        "options": { "collapse_key": "k", "collapse_window_ms": 60000, "ttl_seconds": 2419200, "priority": "normal" }
+      }
+    },
+    { "name": "body is an array", "valid": false, "input": [] },
+    { "name": "body is a string", "valid": false, "input": "hello" },
+    { "name": "missing id", "valid": false, "input": { "target": { "user_id": "u1" }, "notification": { "title": "x" } } },
+    { "name": "empty id", "valid": false, "input": { "id": "", "target": { "user_id": "u1" }, "notification": { "title": "x" } } },
+    { "name": "numeric id", "valid": false, "input": { "id": 42, "target": { "user_id": "u1" }, "notification": { "title": "x" } } },
+    { "name": "id longer than 128 code points", "valid": false, "input": { "id": { "$repeat": ["🔔", 129] }, "target": { "user_id": "u1" }, "notification": { "title": "x" } } },
+    { "name": "missing target", "valid": false, "input": { "id": "e", "notification": { "title": "x" } } },
+    { "name": "target with all nulls", "valid": false, "input": { "id": "e", "target": { "user_id": null, "tenant_id": null, "topic": null }, "notification": { "title": "x" } } },
+    { "name": "target with empty user_id", "valid": false, "input": { "id": "e", "target": { "user_id": "" }, "notification": { "title": "x" } } },
+    { "name": "target is an array", "valid": false, "input": { "id": "e", "target": ["u1"], "notification": { "title": "x" } } },
+    { "name": "notification without title", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "body": "x" } } },
+    { "name": "notification with empty title", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "" } } },
+    { "name": "notification is a string", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": "x" } },
+    { "name": "title longer than 512 code points", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": { "$repeat": ["🧾", 513] } } } },
+    { "name": "body longer than 4096 code points", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x", "body": { "$repeat": ["a", 4097] } } } },
+    { "name": "numeric title", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": 5 } } },
+    { "name": "neither notification nor data", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" } } },
+    { "name": "empty data and no notification", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "data": {} } },
+    { "name": "data is an array", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "data": [1, 2] } },
+    { "name": "options is an array", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": [] } },
+    { "name": "collapse window above 60000", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": "k", "collapse_window_ms": 60001 } } },
+    { "name": "negative collapse window", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": "k", "collapse_window_ms": -1 } } },
+    { "name": "fractional collapse window", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": "k", "collapse_window_ms": 1.5 } } },
+    { "name": "boolean collapse window", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": "k", "collapse_window_ms": true } } },
+    { "name": "ttl above 28 days", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "ttl_seconds": 2419201 } } },
+    { "name": "ttl as string", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "ttl_seconds": "60" } } },
+    { "name": "unknown priority", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "priority": "urgent" } } },
+    { "name": "empty collapse_key", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": "" } } },
+    { "name": "collapse_key longer than 128", "valid": false, "input": { "id": "e", "target": { "user_id": "u1" }, "notification": { "title": "x" }, "options": { "collapse_key": { "$repeat": ["k", 129] } } } }
+  ]
+}

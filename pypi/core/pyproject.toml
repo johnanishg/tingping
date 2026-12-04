@@ -1,0 +1,90 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tingping-core"
+version = "0.1.0"
+description = "Self-hosted, database-agnostic push notification server for FastAPI: Web Push (VAPID), direct APNs and WebSocket store-and-forward."
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+requires-python = ">=3.10"
+authors = [{ name = "InnvoSols Technologies" }]
+keywords = ["push", "notifications", "web-push", "vapid", "apns", "websocket", "fastapi", "fcm-alternative"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Framework :: AsyncIO",
+  "Framework :: FastAPI",
+  "Intended Audience :: Developers",
+  "Operating System :: OS Independent",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
+  "Topic :: Communications",
+  "Topic :: Internet :: WWW/HTTP",
+  "Typing :: Typed",
+]
+dependencies = [
+  "fastapi>=0.110",
+  "cryptography>=42",
+]
+
+[project.urls]
+Homepage = "https://github.com/johnanishg/tingping"
+Source = "https://github.com/johnanishg/tingping/tree/main/pypi/core"
+Issues = "https://github.com/johnanishg/tingping/issues"
+
+[project.optional-dependencies]
+webpush = ["http-ece>=1.2", "httpx>=0.27"]
+apns = ["httpx[http2]>=0.27"]
+all = ["http-ece>=1.2", "httpx[http2]>=0.27"]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3",
+  "pytest-asyncio>=0.24",
+  "http-ece>=1.2",
+  "httpx[http2]>=0.27",
+  "uvicorn>=0.30",
+  "websockets>=13",
+  "mypy>=1.11",
+  "ruff>=0.6",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["tingping_core"]
+
+[tool.hatch.build.targets.sdist]
+include = ["tingping_core", "README.md", "LICENSE", "NOTICE"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.mypy]
+strict = true
+python_version = "3.10"
+files = ["tingping_core"]
+
+[[tool.mypy.overrides]]
+module = ["http_ece"]
+ignore_missing_imports = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+
+[tool.ruff.format]
+# README snippets keep their hand-aligned comments.
+exclude = ["*.md"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "BLE"]
+# En dashes in docs are deliberate; Union[...] keeps runtime aliases valid on 3.10.
+ignore = ["UP007", "RUF001", "RUF002", "RUF003"]

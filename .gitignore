@@ -1,0 +1,39 @@
+# Dependencies and virtual environments
+node_modules/
+.venv/
+venv/
+
+# Build output
+dist/
+build/
+*.egg-info/
+*.tsbuildinfo
+
+# Python caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Test and coverage output
+coverage/
+.coverage
+htmlcov/
+
+# Local databases and outboxes (examples, manual runs)
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+examples/*/data/
+examples/*/agent_outbox.db*
+examples/react-app/public/sw.js
+
+# Secrets and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/

@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2023", "WebWorker"],
+    "types": [],
+    "paths": {
+      "@tingping/client-core": ["../client-core/src/index.ts"]
+    }
+  },
+  "files": ["src/sw.ts"]
+}

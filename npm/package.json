@@ -1,0 +1,39 @@
+{
+  "name": "tingping-npm-workspace",
+  "private": true,
+  "description": "npm workspace for the @tingping/* packages",
+  "license": "Apache-2.0",
+  "type": "module",
+  "workspaces": [
+    "client-core",
+    "core",
+    "producer",
+    "client-web",
+    "client-mobile"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "typecheck": "npm run typecheck --workspaces",
+    "test": "npm run test --workspaces",
+    "test:contract": "npm run test:contract --workspaces --if-present",
+    "clean": "npm run clean --workspaces"
+  },
+  "devDependencies": {
+    "@testing-library/react": "^16.3.3",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.2.0",
+    "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.18.1",
+    "esbuild": "^0.28.2",
+    "http_ece": "^1.2.1",
+    "jsdom": "^31.0.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

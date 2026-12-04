@@ -1,0 +1,69 @@
+{
+  "description": "Push payload fitting (PROTOCOL.md §7.3). 'encoding' is 'webpush' (payload = compact JSON of the frame) or 'apns_alert' (payload = {aps:{alert:{title,body},sound:'default'},tp:frame}, plus aps['thread-id'] when collapse_key is set). Expect the given truncation level and resulting frame. Macros: {\"$repeat\": [s, n]}.",
+  "frames": {
+    "big": {
+      "type": "NOTIFICATION",
+      "message_id": "msg_1",
+      "event_id": "evt_1",
+      "collapse_key": null,
+      "collapsed_count": 1,
+      "notification": {
+        "title": { "$repeat": ["T", 100] },
+        "body": { "$repeat": ["B", 1000] },
+        "icon": { "$repeat": ["I", 500] },
+        "click_action": { "$repeat": ["C", 500] }
+      },
+      "data": { "d": { "$repeat": ["D", 1000] } },
+      "timestamp": 1735689600000
+    },
+    "emoji_title": {
+      "type": "NOTIFICATION",
+      "message_id": "msg_2",
+      "event_id": "evt_2",
+      "collapse_key": null,
+      "collapsed_count": 1,
+      "notification": { "title": { "$repeat": ["🧾", 512] }, "body": "", "icon": null, "click_action": null },
+      "data": {},
+      "timestamp": 1735689600000
+    }
+  },
+  "cases": [
+    { "name": "fits untouched", "frame": "big", "encoding": "webpush", "limit_bytes": 5000, "level": 0 },
+    { "name": "level 1 drops data", "frame": "big", "encoding": "webpush", "limit_bytes": 3000, "level": 1 },
+    { "name": "level 2 drops body", "frame": "big", "encoding": "webpush", "limit_bytes": 2000, "level": 2 },
+    { "name": "level 3 drops icon and click_action", "frame": "big", "encoding": "webpush", "limit_bytes": 1000, "level": 3 },
+    { "name": "level 4 shortens the title", "frame": "big", "encoding": "webpush", "limit_bytes": 310, "level": 4 },
+    { "name": "apns alert with a 512-emoji title needs level 4 at the 3800-byte limit", "frame": "emoji_title", "encoding": "apns_alert", "limit_bytes": 3800, "level": 4 }
+  ],
+  "expected_frames": {
+    "big": {
+      "1": {
+        "type": "NOTIFICATION", "message_id": "msg_1", "event_id": "evt_1", "collapse_key": null, "collapsed_count": 1,
+        "notification": { "title": { "$repeat": ["T", 100] }, "body": { "$repeat": ["B", 1000] }, "icon": { "$repeat": ["I", 500] }, "click_action": { "$repeat": ["C", 500] } },
+        "data": {}, "timestamp": 1735689600000, "truncated": true
+      },
+      "2": {
+        "type": "NOTIFICATION", "message_id": "msg_1", "event_id": "evt_1", "collapse_key": null, "collapsed_count": 1,
+        "notification": { "title": { "$repeat": ["T", 100] }, "body": "", "icon": { "$repeat": ["I", 500] }, "click_action": { "$repeat": ["C", 500] } },
+        "data": {}, "timestamp": 1735689600000, "truncated": true
+      },
+      "3": {
+        "type": "NOTIFICATION", "message_id": "msg_1", "event_id": "evt_1", "collapse_key": null, "collapsed_count": 1,
+        "notification": { "title": { "$repeat": ["T", 100] }, "body": "", "icon": null, "click_action": null },
+        "data": {}, "timestamp": 1735689600000, "truncated": true
+      },
+      "4": {
+        "type": "NOTIFICATION", "message_id": "msg_1", "event_id": "evt_1", "collapse_key": null, "collapsed_count": 1,
+        "notification": { "title": { "$repeat": ["T", 64] }, "body": "", "icon": null, "click_action": null },
+        "data": {}, "timestamp": 1735689600000, "truncated": true
+      }
+    },
+    "emoji_title": {
+      "4": {
+        "type": "NOTIFICATION", "message_id": "msg_2", "event_id": "evt_2", "collapse_key": null, "collapsed_count": 1,
+        "notification": { "title": { "$repeat": ["🧾", 64] }, "body": "", "icon": null, "click_action": null },
+        "data": {}, "timestamp": 1735689600000, "truncated": true
+      }
+    }
+  }
+}

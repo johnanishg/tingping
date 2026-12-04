@@ -1,0 +1,12 @@
+# Lint settings for Python outside the packages (tests/interop, tests/contract).
+# pypi/core and pypi/producer carry the same settings in their pyproject.toml.
+line-length = 120
+target-version = "py310"
+
+[format]
+# README snippets keep their hand-aligned comments.
+exclude = ["*.md"]
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM", "RUF", "BLE"]
+ignore = ["UP007", "RUF001", "RUF002", "RUF003"]

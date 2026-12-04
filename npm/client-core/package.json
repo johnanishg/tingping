@@ -1,0 +1,59 @@
+{
+  "name": "@tingping/client-core",
+  "version": "0.1.0",
+  "description": "Framework-free tingping client: device registration, WebSocket heartbeat, jittered reconnect, ACK and de-duplication. Shared by @tingping/web and @tingping/react-native.",
+  "license": "Apache-2.0",
+  "author": "InnvoSols Technologies",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnanishg/tingping.git",
+    "directory": "npm/client-core"
+  },
+  "homepage": "https://github.com/johnanishg/tingping/tree/main/npm/client-core#readme",
+  "bugs": {
+    "url": "https://github.com/johnanishg/tingping/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "clean": "node ../scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node ../scripts/post-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:contract": "vitest run tests/contract.test.ts"
+  },
+  "keywords": [
+    "push",
+    "notifications",
+    "websocket",
+    "client"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@tingping/core": "^0.1.0"
+  }
+}

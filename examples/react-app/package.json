@@ -1,0 +1,27 @@
+{
+  "name": "tingping-example-react-app",
+  "version": "0.0.0",
+  "private": true,
+  "description": "A React app receiving tingping notifications over WebSocket and Web Push",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "predev": "node scripts/copy-sw.mjs",
+    "dev": "vite",
+    "prebuild": "node scripts/copy-sw.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@tingping/web": "file:../../npm/client-web",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vite": "^7.0.0"
+  }
+}

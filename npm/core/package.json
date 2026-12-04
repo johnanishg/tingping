@@ -1,0 +1,77 @@
+{
+  "name": "@tingping/core",
+  "version": "0.1.0",
+  "description": "Self-hosted push notification server engine: device registry, HMAC-signed dispatch, burst collapse, WebSocket store-and-forward, Web Push (VAPID) and direct APNs.",
+  "license": "Apache-2.0",
+  "author": "InnvoSols Technologies",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/johnanishg/tingping.git",
+    "directory": "npm/core"
+  },
+  "homepage": "https://github.com/johnanishg/tingping/tree/main/npm/core#readme",
+  "bugs": {
+    "url": "https://github.com/johnanishg/tingping/issues"
+  },
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./testing": {
+      "import": {
+        "types": "./dist/esm/testing.d.ts",
+        "default": "./dist/esm/testing.js"
+      },
+      "require": {
+        "types": "./dist/cjs/testing.d.ts",
+        "default": "./dist/cjs/testing.js"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "NOTICE"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "clean": "node ../scripts/clean.mjs",
+    "build": "npm run clean && tsc -p tsconfig.build.json && tsc -p tsconfig.cjs.json && node ../scripts/post-build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:contract": "vitest run tests/contract.test.ts"
+  },
+  "dependencies": {
+    "web-push": "^4.0.0",
+    "ws": "^8.18.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  },
+  "keywords": [
+    "push",
+    "notifications",
+    "fcm-alternative",
+    "web-push",
+    "vapid",
+    "apns",
+    "websocket",
+    "self-hosted"
+  ],
+  "publishConfig": {
+    "access": "public"
+  }
+}

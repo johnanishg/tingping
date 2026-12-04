@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist/esm",
+    "lib": ["ES2023", "DOM"],
+    "jsx": "react-jsx",
+    "types": []
+  },
+  "include": ["src", "types"]
+}

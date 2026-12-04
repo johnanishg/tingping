@@ -1,0 +1,100 @@
+{
+  "description": "APNs request building (PROTOCOL.md §7.3). 'context' is {ttl_seconds, priority, collapse_key}; 'config' is {bundle_id, mode, encrypted_alert}. For encrypted cases the payload is random, so only 'payload_keys' and the decrypted 'tp_enc' (must equal the frame) are compared.",
+  "frame": {
+    "type": "NOTIFICATION",
+    "message_id": "msg_01J8XA0000000000000000000",
+    "event_id": "evt_1",
+    "collapse_key": "comp_99_receipts",
+    "collapsed_count": 3,
+    "notification": { "title": "Payment Received", "body": "₹45,000", "icon": null, "click_action": "/invoices/INV-2045" },
+    "data": { "voucher_id": "INV-2045" },
+    "timestamp": 1735689600123
+  },
+  "data_only_frame": {
+    "type": "NOTIFICATION",
+    "message_id": "msg_data",
+    "event_id": "evt_data",
+    "collapse_key": null,
+    "collapsed_count": 1,
+    "notification": null,
+    "data": { "sync": true },
+    "timestamp": 1735689600123
+  },
+  "cases": [
+    {
+      "name": "plain alert, high priority, collapse key",
+      "frame": "frame",
+      "device": { "token": "a1b2c3d4", "encryption_key": null },
+      "context": { "ttl_seconds": 3600, "priority": "high", "collapse_key": "comp_99_receipts" },
+      "config": { "bundle_id": "com.example.portal", "mode": "alert", "encrypted_alert": null },
+      "path": "/3/device/a1b2c3d4",
+      "headers": { "apns-topic": "com.example.portal", "apns-push-type": "alert", "apns-priority": "10", "apns-expiration": "1735693200", "apns-collapse-id": "comp_99_receipts" },
+      "payload": {
+        "aps": { "alert": { "title": "Payment Received", "body": "₹45,000" }, "sound": "default", "thread-id": "comp_99_receipts" },
+        "tp": {
+          "type": "NOTIFICATION", "message_id": "msg_01J8XA0000000000000000000", "event_id": "evt_1", "collapse_key": "comp_99_receipts", "collapsed_count": 3,
+          "notification": { "title": "Payment Received", "body": "₹45,000", "icon": null, "click_action": "/invoices/INV-2045" },
+          "data": { "voucher_id": "INV-2045" }, "timestamp": 1735689600123
+        }
+      },
+      "on_success": "delivered"
+    },
+    {
+      "name": "normal priority, ttl 0, long collapse key is hashed",
+      "frame": "frame",
+      "device": { "token": "a1b2c3d4", "encryption_key": null },
+      "context": { "ttl_seconds": 0, "priority": "normal", "collapse_key": { "$repeat": ["k", 65] } },
+      "config": { "bundle_id": "com.example.portal", "mode": "alert", "encrypted_alert": null },
+      "path": "/3/device/a1b2c3d4",
+      "headers": { "apns-topic": "com.example.portal", "apns-push-type": "alert", "apns-priority": "5", "apns-expiration": "0", "apns-collapse-id": "$sha256_of_collapse_key" },
+      "on_success": "delivered"
+    },
+    {
+      "name": "data-only frame becomes a background wake-up",
+      "frame": "data_only_frame",
+      "device": { "token": "a1b2c3d4", "encryption_key": null },
+      "context": { "ttl_seconds": 60, "priority": "high", "collapse_key": null },
+      "config": { "bundle_id": "com.example.portal", "mode": "alert", "encrypted_alert": null },
+      "path": "/3/device/a1b2c3d4",
+      "headers": { "apns-topic": "com.example.portal", "apns-push-type": "background", "apns-priority": "5", "apns-expiration": "1735689660" },
+      "payload": { "aps": { "content-available": 1 }, "tp_wake": { "message_id": "msg_data" } },
+      "on_success": "wakeup"
+    },
+    {
+      "name": "silent mode always wakes up",
+      "frame": "frame",
+      "device": { "token": "a1b2c3d4", "encryption_key": null },
+      "context": { "ttl_seconds": 60, "priority": "high", "collapse_key": null },
+      "config": { "bundle_id": "com.example.portal", "mode": "silent", "encrypted_alert": null },
+      "path": "/3/device/a1b2c3d4",
+      "headers": { "apns-topic": "com.example.portal", "apns-push-type": "background", "apns-priority": "5", "apns-expiration": "1735689660" },
+      "payload": { "aps": { "content-available": 1 }, "tp_wake": { "message_id": "msg_01J8XA0000000000000000000" } },
+      "on_success": "wakeup"
+    },
+    {
+      "name": "device with encryption key gets a sealed payload",
+      "frame": "frame",
+      "device": { "token": "a1b2c3d4", "encryption_key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=" },
+      "context": { "ttl_seconds": 60, "priority": "high", "collapse_key": null },
+      "config": { "bundle_id": "com.example.portal", "mode": "alert", "encrypted_alert": { "title": "Secure update", "body": "Open to view" } },
+      "path": "/3/device/a1b2c3d4",
+      "headers": { "apns-topic": "com.example.portal", "apns-push-type": "alert", "apns-priority": "10", "apns-expiration": "1735689660" },
+      "payload_aps": { "alert": { "title": "Secure update", "body": "Open to view" }, "mutable-content": 1 },
+      "payload_keys": ["aps", "tp_enc"],
+      "on_success": "delivered"
+    }
+
+  ],
+  "token_support": [
+    { "name": "64 hex characters (classic APNs token)", "token": "740f4707bebcf74f9b7c25d48e3358945f6aa01da5ddb387462c7eaf61bb78ad", "supported": true },
+    { "name": "uppercase hex", "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa0123456789ABCDEF0123456789ABCDEF", "supported": true },
+    { "name": "160 hex characters", "token": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababababab", "supported": true },
+    { "name": "200 hex characters", "token": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd", "supported": true },
+    { "name": "202 hex characters", "token": "efefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefefef", "supported": false },
+    { "name": "62 hex characters", "token": "ababababababababababababababababababababababababababababababab", "supported": false },
+    { "name": "odd length", "token": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "supported": false },
+    { "name": "generated client id", "token": "ios_3f2c6a0e-2b1c-4d7e-9f00-1a2b3c4d5e6f", "supported": false },
+    { "name": "hex with spaces", "token": "740f4707 bebcf74f 9b7c25d4 8e335894 5f6aa01d a5ddb387 462c7eaf 61bb78ad", "supported": false },
+    { "name": "empty", "token": "", "supported": false }
+  ]
+}

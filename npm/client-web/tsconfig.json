@@ -1,0 +1,15 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "paths": {
+      "@tingping/client-core": ["../client-core/src/index.ts"],
+      "@tingping/core": ["../core/src/index.ts"]
+    }
+  },
+  "include": ["src", "tests", "vitest.config.ts", "../test-utils"],
+  "exclude": ["src/sw.ts"]
+}

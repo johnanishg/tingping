@@ -1,0 +1,18 @@
+{
+  "name": "tingping-example-node-server",
+  "version": "0.0.0",
+  "private": true,
+  "description": "tingping on node:http with a node:sqlite device table",
+  "license": "Apache-2.0",
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@tingping/core": "file:../../npm/core"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}

@@ -1,0 +1,42 @@
+[
+  {
+    "name": "spec example body",
+    "secret": "your_hmac_secret",
+    "timestamp": "1735689600000",
+    "body": "{\"id\":\"evt_01J8X9Z2A4\",\"target\":{\"user_id\":\"usr_101\",\"tenant_id\":null,\"topic\":null},\"notification\":{\"title\":\"Payment Received\",\"body\":\"Invoice #INV-2045 settled for ₹45,000\"},\"data\":{\"voucher_id\":\"INV-2045\",\"amount\":45000},\"options\":{\"priority\":\"high\"}}",
+    "signing_string": "1735689600000.{\"id\":\"evt_01J8X9Z2A4\",\"target\":{\"user_id\":\"usr_101\",\"tenant_id\":null,\"topic\":null},\"notification\":{\"title\":\"Payment Received\",\"body\":\"Invoice #INV-2045 settled for ₹45,000\"},\"data\":{\"voucher_id\":\"INV-2045\",\"amount\":45000},\"options\":{\"priority\":\"high\"}}",
+    "signature": "071a7ab5a18ad305730162fc47fdb95f27da9118eac957d26630191e54d8388b"
+  },
+  {
+    "name": "empty body",
+    "secret": "s3cr3t",
+    "timestamp": "0",
+    "body": "",
+    "signing_string": "0.",
+    "signature": "3f9088652f6bbbf5fb267427cb173addd3621d27558a0d18d24ec8285c15944c"
+  },
+  {
+    "name": "unicode secret and emoji body",
+    "secret": "clé-secrète-🔑",
+    "timestamp": "1700000000123",
+    "body": "{\"title\":\"Нова фактура 🧾\",\"amount\":\"₹1,23,456.78\"}",
+    "signing_string": "1700000000123.{\"title\":\"Нова фактура 🧾\",\"amount\":\"₹1,23,456.78\"}",
+    "signature": "382e630a63017d59525535433a43b05ab7df0ef426f51e0d3634f38bc255fdd3"
+  },
+  {
+    "name": "whitespace and newlines are signed verbatim",
+    "secret": "tp_secret_with_spaces ",
+    "timestamp": "1735689600001",
+    "body": "{\n  \"id\": \"evt_1\",\n  \"target\": { \"tenant_id\": \"comp_99\" }\n}\n",
+    "signing_string": "1735689600001.{\n  \"id\": \"evt_1\",\n  \"target\": { \"tenant_id\": \"comp_99\" }\n}\n",
+    "signature": "238db2792027dac587ed16f9ccec96e07ac503fd21bc2cae4ad563ba21dd2bdf"
+  },
+  {
+    "name": "long secret (longer than the SHA-256 block size)",
+    "secret": "kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk",
+    "timestamp": "9999999999999999",
+    "body": "{\"id\":\"evt_long\"}",
+    "signing_string": "9999999999999999.{\"id\":\"evt_long\"}",
+    "signature": "451fcf5b28b3530d4de6cf17d014cda10356986328f3481581a1b65eb7479619"
+  }
+]

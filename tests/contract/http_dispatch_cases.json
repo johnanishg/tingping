@@ -1,0 +1,29 @@
+{
+  "description": "End-to-end POST /dispatch authentication and validation ordering (PROTOCOL.md §3.1). Each case runs against a fresh server whose clock is fixed at server_now_ms and whose producer secrets are 'secrets'. Header fields: api_key (null = omit header), timestamp (literal string; null = omit) or timestamp_offset_ms (server_now_ms + offset), signature: 'valid' | 'uppercase' | 'wrong_secret' | null (omit) | {\"literal\": s}. Body macros: {\"$repeat\": [s, n]}, {\"$pad_to_bytes\": [s, n]} (append spaces until the UTF-8 length is n).",
+  "server_now_ms": 1735689600000,
+  "secrets": { "tp_test_key": "test_secret" },
+  "valid_body": "{\"id\":\"evt_http_1\",\"target\":{\"user_id\":\"usr_101\"},\"notification\":{\"title\":\"Hello\"}}",
+  "cases": [
+    { "name": "valid request", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "valid", "body": "$valid_body", "status": 202, "response": { "status": "accepted", "event_id": "evt_http_1" } },
+    { "name": "uppercase signature accepted", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "uppercase", "body": "$valid_body", "status": 202, "response": { "status": "accepted", "event_id": "evt_http_1" } },
+    { "name": "timestamp exactly 5 minutes old accepted", "api_key": "tp_test_key", "timestamp_offset_ms": -300000, "signature": "valid", "body": "$valid_body", "status": 202 },
+    { "name": "timestamp exactly 5 minutes ahead accepted", "api_key": "tp_test_key", "timestamp_offset_ms": 300000, "signature": "valid", "body": "$valid_body", "status": 202 },
+    { "name": "replay: timestamp older than 5 minutes", "api_key": "tp_test_key", "timestamp_offset_ms": -300001, "signature": "valid", "body": "$valid_body", "status": 401, "code": "TIMESTAMP_OUT_OF_WINDOW" },
+    { "name": "timestamp too far in the future", "api_key": "tp_test_key", "timestamp_offset_ms": 300001, "signature": "valid", "body": "$valid_body", "status": 401, "code": "TIMESTAMP_OUT_OF_WINDOW" },
+    { "name": "missing api key", "api_key": null, "timestamp_offset_ms": 0, "signature": "valid", "body": "$valid_body", "status": 401, "code": "MISSING_AUTH_HEADERS" },
+    { "name": "missing timestamp", "api_key": "tp_test_key", "timestamp": null, "signature": { "literal": "00" }, "body": "$valid_body", "status": 401, "code": "MISSING_AUTH_HEADERS" },
+    { "name": "missing signature", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": null, "body": "$valid_body", "status": 401, "code": "MISSING_AUTH_HEADERS" },
+    { "name": "non-numeric timestamp", "api_key": "tp_test_key", "timestamp": "abc", "signature": "valid", "body": "$valid_body", "status": 401, "code": "INVALID_TIMESTAMP" },
+    { "name": "negative timestamp", "api_key": "tp_test_key", "timestamp": "-1735689600000", "signature": "valid", "body": "$valid_body", "status": 401, "code": "INVALID_TIMESTAMP" },
+    { "name": "seconds with fraction", "api_key": "tp_test_key", "timestamp": "1735689600.5", "signature": "valid", "body": "$valid_body", "status": 401, "code": "INVALID_TIMESTAMP" },
+    { "name": "unknown api key", "api_key": "tp_other", "timestamp_offset_ms": 0, "signature": "valid", "body": "$valid_body", "status": 401, "code": "UNKNOWN_API_KEY" },
+    { "name": "signed with wrong secret", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "wrong_secret", "body": "$valid_body", "status": 401, "code": "INVALID_SIGNATURE" },
+    { "name": "signature not hex", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": { "literal": "not-a-signature" }, "body": "$valid_body", "status": 401, "code": "INVALID_SIGNATURE" },
+    { "name": "signature checked before JSON parsing", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "wrong_secret", "body": "{not json", "status": 401, "code": "INVALID_SIGNATURE" },
+    { "name": "invalid json with valid signature", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "valid", "body": "{not json", "status": 400, "code": "INVALID_JSON" },
+    { "name": "NaN is not JSON", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "valid", "body": "{\"id\":NaN}", "status": 400, "code": "INVALID_JSON" },
+    { "name": "schema violation with valid signature", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "valid", "body": "{\"id\":\"evt_x\",\"target\":{}}", "status": 400, "code": "VALIDATION_ERROR" },
+    { "name": "oversized body rejected before auth", "api_key": null, "timestamp": null, "signature": null, "body": { "$repeat": ["a", 65537] }, "status": 413, "code": "PAYLOAD_TOO_LARGE" },
+    { "name": "body of exactly 65536 bytes accepted", "api_key": "tp_test_key", "timestamp_offset_ms": 0, "signature": "valid", "body": { "$pad_to_bytes": ["{\"id\":\"evt_big\",\"target\":{\"user_id\":\"u\"},\"notification\":{\"title\":\"₹\"}}", 65536] }, "status": 202, "response": { "status": "accepted", "event_id": "evt_big" } }
+  ]
+}

@@ -1,0 +1,23 @@
+[
+  {
+    "name": "notification frame",
+    "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8=",
+    "nonce_hex": "000102030405060708090a0b",
+    "plaintext": "{\"type\":\"NOTIFICATION\",\"message_id\":\"msg_1\",\"event_id\":\"evt_1\",\"collapse_key\":null,\"collapsed_count\":1,\"notification\":{\"title\":\"Payment Received\",\"body\":\"₹45,000\",\"icon\":null,\"click_action\":null},\"data\":{},\"timestamp\":1735689600000}",
+    "sealed": "AAECAwQFBgcICQoLPCCiYrWA4CGvD9jf+K8xLsKCznu+WXNeVQKW9nwOZe1odIzGjaxh/yuVXcGq4l5dgC0/5D70mfha4V5GKcHZzJNTqhayoVUEQz/PF821YJ1U5uVAFQw/BJyN7akcr9rivpYtxJ5w5Djwc0rbLhxCHs4ODcXB/164OZYjoefEVCzrM3mr0bm/c1qEK8RUrCmmFNjBV1p16mi2fQr1Q+bcwqOnrjfF3aUdyA3/wLH16tex7KlO4sgY4wS8tK4eq5XJfTnmlnDx9K1WIrLEgDqkqMMKkRtYc86QHOG4/XB/vM91G+2Z1hAzFWI6a8rSFPqLR/RkVoNDknrLyw=="
+  },
+  {
+    "name": "empty plaintext",
+    "key": "//////////////////////////////////////////8=",
+    "nonce_hex": "ffffffffffffffffffffffff",
+    "plaintext": "",
+    "sealed": "////////////////oaqyYLOf0fKVh5o+K2sAsA=="
+  },
+  {
+    "name": "emoji plaintext",
+    "key": "Rdj5iiwu/UhwAdhTOAm/xpXr9KeZEfsMm22w9oMsrLA=",
+    "nonce_hex": "a1b2c3d4e5f60718293a4b5c",
+    "plaintext": "🔔 tingping ✓",
+    "sealed": "obLD1OX2BxgpOktc4xoJZWY1cjVjrLuZ0E5+ZK7tcUhLMe4w18DmGPjEKfLX"
+  }
+]

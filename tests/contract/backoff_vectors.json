@@ -1,0 +1,450 @@
+{
+  "configs": {
+    "producer": {
+      "initial_ms": 1000,
+      "multiplier": 2,
+      "max_ms": 60000,
+      "jitter": 0.2
+    },
+    "client": {
+      "initial_ms": 1000,
+      "multiplier": 2,
+      "max_ms": 30000,
+      "jitter": 0.2
+    }
+  },
+  "cases": [
+    {
+      "config": "producer",
+      "attempt": 1,
+      "r": 0.0,
+      "delay_ms": 800
+    },
+    {
+      "config": "producer",
+      "attempt": 1,
+      "r": 0.25,
+      "delay_ms": 900
+    },
+    {
+      "config": "producer",
+      "attempt": 1,
+      "r": 0.5,
+      "delay_ms": 1000
+    },
+    {
+      "config": "producer",
+      "attempt": 1,
+      "r": 0.999999,
+      "delay_ms": 1199
+    },
+    {
+      "config": "producer",
+      "attempt": 2,
+      "r": 0.0,
+      "delay_ms": 1600
+    },
+    {
+      "config": "producer",
+      "attempt": 2,
+      "r": 0.25,
+      "delay_ms": 1800
+    },
+    {
+      "config": "producer",
+      "attempt": 2,
+      "r": 0.5,
+      "delay_ms": 2000
+    },
+    {
+      "config": "producer",
+      "attempt": 2,
+      "r": 0.999999,
+      "delay_ms": 2399
+    },
+    {
+      "config": "producer",
+      "attempt": 3,
+      "r": 0.0,
+      "delay_ms": 3200
+    },
+    {
+      "config": "producer",
+      "attempt": 3,
+      "r": 0.25,
+      "delay_ms": 3600
+    },
+    {
+      "config": "producer",
+      "attempt": 3,
+      "r": 0.5,
+      "delay_ms": 4000
+    },
+    {
+      "config": "producer",
+      "attempt": 3,
+      "r": 0.999999,
+      "delay_ms": 4799
+    },
+    {
+      "config": "producer",
+      "attempt": 4,
+      "r": 0.0,
+      "delay_ms": 6400
+    },
+    {
+      "config": "producer",
+      "attempt": 4,
+      "r": 0.25,
+      "delay_ms": 7200
+    },
+    {
+      "config": "producer",
+      "attempt": 4,
+      "r": 0.5,
+      "delay_ms": 8000
+    },
+    {
+      "config": "producer",
+      "attempt": 4,
+      "r": 0.999999,
+      "delay_ms": 9599
+    },
+    {
+      "config": "producer",
+      "attempt": 5,
+      "r": 0.0,
+      "delay_ms": 12800
+    },
+    {
+      "config": "producer",
+      "attempt": 5,
+      "r": 0.25,
+      "delay_ms": 14400
+    },
+    {
+      "config": "producer",
+      "attempt": 5,
+      "r": 0.5,
+      "delay_ms": 16000
+    },
+    {
+      "config": "producer",
+      "attempt": 5,
+      "r": 0.999999,
+      "delay_ms": 19199
+    },
+    {
+      "config": "producer",
+      "attempt": 6,
+      "r": 0.0,
+      "delay_ms": 25600
+    },
+    {
+      "config": "producer",
+      "attempt": 6,
+      "r": 0.25,
+      "delay_ms": 28800
+    },
+    {
+      "config": "producer",
+      "attempt": 6,
+      "r": 0.5,
+      "delay_ms": 32000
+    },
+    {
+      "config": "producer",
+      "attempt": 6,
+      "r": 0.999999,
+      "delay_ms": 38399
+    },
+    {
+      "config": "producer",
+      "attempt": 7,
+      "r": 0.0,
+      "delay_ms": 48000
+    },
+    {
+      "config": "producer",
+      "attempt": 7,
+      "r": 0.25,
+      "delay_ms": 54000
+    },
+    {
+      "config": "producer",
+      "attempt": 7,
+      "r": 0.5,
+      "delay_ms": 60000
+    },
+    {
+      "config": "producer",
+      "attempt": 7,
+      "r": 0.999999,
+      "delay_ms": 60000
+    },
+    {
+      "config": "producer",
+      "attempt": 8,
+      "r": 0.0,
+      "delay_ms": 48000
+    },
+    {
+      "config": "producer",
+      "attempt": 8,
+      "r": 0.25,
+      "delay_ms": 54000
+    },
+    {
+      "config": "producer",
+      "attempt": 8,
+      "r": 0.5,
+      "delay_ms": 60000
+    },
+    {
+      "config": "producer",
+      "attempt": 8,
+      "r": 0.999999,
+      "delay_ms": 60000
+    },
+    {
+      "config": "producer",
+      "attempt": 30,
+      "r": 0.0,
+      "delay_ms": 48000
+    },
+    {
+      "config": "producer",
+      "attempt": 30,
+      "r": 0.25,
+      "delay_ms": 54000
+    },
+    {
+      "config": "producer",
+      "attempt": 30,
+      "r": 0.5,
+      "delay_ms": 60000
+    },
+    {
+      "config": "producer",
+      "attempt": 30,
+      "r": 0.999999,
+      "delay_ms": 60000
+    },
+    {
+      "config": "client",
+      "attempt": 1,
+      "r": 0.0,
+      "delay_ms": 800
+    },
+    {
+      "config": "client",
+      "attempt": 1,
+      "r": 0.25,
+      "delay_ms": 900
+    },
+    {
+      "config": "client",
+      "attempt": 1,
+      "r": 0.5,
+      "delay_ms": 1000
+    },
+    {
+      "config": "client",
+      "attempt": 1,
+      "r": 0.999999,
+      "delay_ms": 1199
+    },
+    {
+      "config": "client",
+      "attempt": 2,
+      "r": 0.0,
+      "delay_ms": 1600
+    },
+    {
+      "config": "client",
+      "attempt": 2,
+      "r": 0.25,
+      "delay_ms": 1800
+    },
+    {
+      "config": "client",
+      "attempt": 2,
+      "r": 0.5,
+      "delay_ms": 2000
+    },
+    {
+      "config": "client",
+      "attempt": 2,
+      "r": 0.999999,
+      "delay_ms": 2399
+    },
+    {
+      "config": "client",
+      "attempt": 3,
+      "r": 0.0,
+      "delay_ms": 3200
+    },
+    {
+      "config": "client",
+      "attempt": 3,
+      "r": 0.25,
+      "delay_ms": 3600
+    },
+    {
+      "config": "client",
+      "attempt": 3,
+      "r": 0.5,
+      "delay_ms": 4000
+    },
+    {
+      "config": "client",
+      "attempt": 3,
+      "r": 0.999999,
+      "delay_ms": 4799
+    },
+    {
+      "config": "client",
+      "attempt": 4,
+      "r": 0.0,
+      "delay_ms": 6400
+    },
+    {
+      "config": "client",
+      "attempt": 4,
+      "r": 0.25,
+      "delay_ms": 7200
+    },
+    {
+      "config": "client",
+      "attempt": 4,
+      "r": 0.5,
+      "delay_ms": 8000
+    },
+    {
+      "config": "client",
+      "attempt": 4,
+      "r": 0.999999,
+      "delay_ms": 9599
+    },
+    {
+      "config": "client",
+      "attempt": 5,
+      "r": 0.0,
+      "delay_ms": 12800
+    },
+    {
+      "config": "client",
+      "attempt": 5,
+      "r": 0.25,
+      "delay_ms": 14400
+    },
+    {
+      "config": "client",
+      "attempt": 5,
+      "r": 0.5,
+      "delay_ms": 16000
+    },
+    {
+      "config": "client",
+      "attempt": 5,
+      "r": 0.999999,
+      "delay_ms": 19199
+    },
+    {
+      "config": "client",
+      "attempt": 6,
+      "r": 0.0,
+      "delay_ms": 24000
+    },
+    {
+      "config": "client",
+      "attempt": 6,
+      "r": 0.25,
+      "delay_ms": 27000
+    },
+    {
+      "config": "client",
+      "attempt": 6,
+      "r": 0.5,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 6,
+      "r": 0.999999,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 7,
+      "r": 0.0,
+      "delay_ms": 24000
+    },
+    {
+      "config": "client",
+      "attempt": 7,
+      "r": 0.25,
+      "delay_ms": 27000
+    },
+    {
+      "config": "client",
+      "attempt": 7,
+      "r": 0.5,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 7,
+      "r": 0.999999,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 8,
+      "r": 0.0,
+      "delay_ms": 24000
+    },
+    {
+      "config": "client",
+      "attempt": 8,
+      "r": 0.25,
+      "delay_ms": 27000
+    },
+    {
+      "config": "client",
+      "attempt": 8,
+      "r": 0.5,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 8,
+      "r": 0.999999,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 30,
+      "r": 0.0,
+      "delay_ms": 24000
+    },
+    {
+      "config": "client",
+      "attempt": 30,
+      "r": 0.25,
+      "delay_ms": 27000
+    },
+    {
+      "config": "client",
+      "attempt": 30,
+      "r": 0.5,
+      "delay_ms": 30000
+    },
+    {
+      "config": "client",
+      "attempt": 30,
+      "r": 0.999999,
+      "delay_ms": 30000
+    }
+  ]
+}

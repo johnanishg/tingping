@@ -1,0 +1,80 @@
+{
+  "description": "Burst collapse behaviour (PROTOCOL.md §7.6). Events are submitted at 'at_ms' on a virtual clock starting at 0. Each expected delivery records when the merged message leaves the collapser. Events omit 'collapse_window_ms' when the default applies.",
+  "scenarios": [
+    {
+      "name": "fifty events inside one window become one delivery",
+      "events": { "$burst": { "count": 50, "every_ms": 40, "collapse_key": "comp_99_sync", "collapse_window_ms": 3000, "target": { "tenant_id": "comp_99" }, "id_prefix": "evt_", "title_prefix": "Invoice " } },
+      "deliveries": [
+        { "at_ms": 3000, "event_id": "evt_50", "title": "Invoice 50", "collapsed_count": 50, "priority": "normal", "collapse_key": "comp_99_sync", "target": { "user_id": null, "tenant_id": "comp_99", "topic": null } }
+      ]
+    },
+    {
+      "name": "window is fixed from the first event; later events start a new bucket",
+      "events": [
+        { "at_ms": 0, "id": "e1", "title": "one", "collapse_key": "k", "collapse_window_ms": 3000, "target": { "user_id": "u1" } },
+        { "at_ms": 1000, "id": "e2", "title": "two", "collapse_key": "k", "collapse_window_ms": 3000, "target": { "user_id": "u1" } },
+        { "at_ms": 3500, "id": "e3", "title": "three", "collapse_key": "k", "collapse_window_ms": 3000, "target": { "user_id": "u1" } },
+        { "at_ms": 4000, "id": "e4", "title": "four", "collapse_key": "k", "collapse_window_ms": 3000, "target": { "user_id": "u1" } }
+      ],
+      "deliveries": [
+        { "at_ms": 3000, "event_id": "e2", "title": "two", "collapsed_count": 2, "priority": "normal", "collapse_key": "k", "target": { "user_id": "u1", "tenant_id": null, "topic": null } },
+        { "at_ms": 6500, "event_id": "e4", "title": "four", "collapsed_count": 2, "priority": "normal", "collapse_key": "k", "target": { "user_id": "u1", "tenant_id": null, "topic": null } }
+      ]
+    },
+    {
+      "name": "same key, different targets are separate buckets",
+      "events": [
+        { "at_ms": 0, "id": "a1", "title": "for u1", "collapse_key": "k", "collapse_window_ms": 1000, "target": { "user_id": "u1" } },
+        { "at_ms": 10, "id": "b1", "title": "for u2", "collapse_key": "k", "collapse_window_ms": 1000, "target": { "user_id": "u2" } },
+        { "at_ms": 20, "id": "a2", "title": "for u1 again", "collapse_key": "k", "collapse_window_ms": 1000, "target": { "user_id": "u1" } }
+      ],
+      "deliveries": [
+        { "at_ms": 1000, "event_id": "a2", "title": "for u1 again", "collapsed_count": 2, "priority": "normal", "collapse_key": "k", "target": { "user_id": "u1", "tenant_id": null, "topic": null } },
+        { "at_ms": 1010, "event_id": "b1", "title": "for u2", "collapsed_count": 1, "priority": "normal", "collapse_key": "k", "target": { "user_id": "u2", "tenant_id": null, "topic": null } }
+      ]
+    },
+    {
+      "name": "the first event's window governs the bucket",
+      "events": [
+        { "at_ms": 0, "id": "e1", "title": "short", "collapse_key": "k", "collapse_window_ms": 1000, "target": { "topic": "t" } },
+        { "at_ms": 500, "id": "e2", "title": "long", "collapse_key": "k", "collapse_window_ms": 5000, "target": { "topic": "t" } }
+      ],
+      "deliveries": [
+        { "at_ms": 1000, "event_id": "e2", "title": "long", "collapsed_count": 2, "priority": "normal", "collapse_key": "k", "target": { "user_id": null, "tenant_id": null, "topic": "t" } }
+      ]
+    },
+    {
+      "name": "priority is high when any merged event is high",
+      "events": [
+        { "at_ms": 0, "id": "e1", "title": "a", "collapse_key": "k", "target": { "user_id": "u1" }, "priority": "normal" },
+        { "at_ms": 100, "id": "e2", "title": "b", "collapse_key": "k", "target": { "user_id": "u1" }, "priority": "high" },
+        { "at_ms": 200, "id": "e3", "title": "c", "collapse_key": "k", "target": { "user_id": "u1" }, "priority": "normal" }
+      ],
+      "deliveries": [
+        { "at_ms": 3000, "event_id": "e3", "title": "c", "collapsed_count": 3, "priority": "high", "collapse_key": "k", "target": { "user_id": "u1", "tenant_id": null, "topic": null } }
+      ]
+    },
+    {
+      "name": "zero window delivers immediately",
+      "events": [
+        { "at_ms": 0, "id": "e1", "title": "a", "collapse_key": "k", "collapse_window_ms": 0, "target": { "user_id": "u1" } },
+        { "at_ms": 5, "id": "e2", "title": "b", "collapse_key": "k", "collapse_window_ms": 0, "target": { "user_id": "u1" } }
+      ],
+      "deliveries": [
+        { "at_ms": 0, "event_id": "e1", "title": "a", "collapsed_count": 1, "priority": "normal", "collapse_key": "k", "target": { "user_id": "u1", "tenant_id": null, "topic": null } },
+        { "at_ms": 5, "event_id": "e2", "title": "b", "collapsed_count": 1, "priority": "normal", "collapse_key": "k", "target": { "user_id": "u1", "tenant_id": null, "topic": null } }
+      ]
+    },
+    {
+      "name": "events without collapse_key are never held",
+      "events": [
+        { "at_ms": 0, "id": "e1", "title": "a", "target": { "user_id": "u1" } },
+        { "at_ms": 1, "id": "e2", "title": "b", "target": { "user_id": "u1" } }
+      ],
+      "deliveries": [
+        { "at_ms": 0, "event_id": "e1", "title": "a", "collapsed_count": 1, "priority": "normal", "collapse_key": null, "target": { "user_id": "u1", "tenant_id": null, "topic": null } },
+        { "at_ms": 1, "event_id": "e2", "title": "b", "collapsed_count": 1, "priority": "normal", "collapse_key": null, "target": { "user_id": "u1", "tenant_id": null, "topic": null } }
+      ]
+    }
+  ]
+}

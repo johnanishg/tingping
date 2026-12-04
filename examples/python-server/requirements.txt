@@ -1,0 +1,2 @@
+tingping-core[webpush]>=0.1.0
+uvicorn[standard]>=0.30

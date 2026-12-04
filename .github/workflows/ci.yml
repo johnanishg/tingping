@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  npm:
+    name: npm (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['22.x', '24.x']
+    defaults:
+      run:
+        working-directory: npm
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: npm/package-lock.json
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm test
+      - name: Pack every package
+        run: npm pack --workspaces --dry-run
+
+  pypi:
+    name: ${{ matrix.package }} (Python ${{ matrix.python }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [core, producer]
+        python: ['3.10', '3.11', '3.12', '3.13', '3.14']
+        os: [ubuntu-latest]
+        include:
+          - { package: core, python: '3.14', os: windows-latest }
+          - { package: producer, python: '3.14', os: windows-latest }
+          - { package: producer, python: '3.14', os: macos-latest }
+    defaults:
+      run:
+        working-directory: pypi/${{ matrix.package }}
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+          allow-prereleases: true
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "${{ matrix.package == 'core' && '.[all]' || '.' }}" --group dev
+      - name: Install tingping-core for the producer's integration tests
+        if: matrix.package == 'producer'
+        run: python -m pip install -e "../core[all]" --group ../core/pyproject.toml:dev
+      - run: python -m ruff check .
+      - run: python -m ruff format --check .
+      - run: python -m mypy
+      - run: python -m pytest
+      - name: Build and check the distribution
+        if: matrix.os == 'ubuntu-latest' && matrix.python == '3.14'
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+
+  contract-and-interop:
+    name: Contract fixtures and Python ⇄ Node interop
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: npm/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Build the npm packages
+        working-directory: npm
+        run: |
+          npm ci
+          npm run build
+      - name: Install the Python packages
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "pypi/core[all]" --group pypi/core/pyproject.toml:dev
+          python -m pip install -e pypi/producer --group pypi/producer/pyproject.toml:dev
+      - name: Generated vectors are up to date
+        run: |
+          python tests/contract/generate_vectors.py
+          git diff --exit-code tests/contract
+      - name: Contract suites (npm)
+        working-directory: npm
+        run: npm run test:contract
+      - name: Contract suites (PyPI)
+        run: |
+          (cd pypi/core && python -m pytest tests/test_contract.py)
+          (cd pypi/producer && python -m pytest tests/test_contract.py)
+      - name: Interop
+        run: python -m pytest tests/interop
+      - name: License files, package metadata and Markdown links
+        run: python -m pytest tests/repo
+      - name: Lint repository-level Python
+        run: |
+          python -m ruff check tests
+          python -m ruff format --check tests
+
+  examples:
+    name: Examples
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+          cache-dependency-path: npm/package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.14'
+      - name: Build the npm packages
+        working-directory: npm
+        run: |
+          npm ci
+          npm run build
+      - name: Node server example
+        working-directory: examples/node-server
+        run: |
+          npm install --no-audit --no-fund
+          npm test
+      - name: React app example
+        working-directory: examples/react-app
+        run: |
+          npm install --no-audit --no-fund
+          npm run build
+      - name: Python examples
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "pypi/core[webpush]" -e pypi/producer httpx pytest pytest-asyncio ruff
+          python -m pytest examples/python-server
+          python -m pytest examples/python-agent
+          python -m ruff check examples
+          python -m ruff format --check examples

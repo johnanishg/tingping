@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "lib": ["ES2023", "DOM"],
+    "types": ["node"],
+    "paths": {
+      "@tingping/core": ["../core/src/index.ts"]
+    }
+  },
+  "include": ["src", "tests", "vitest.config.ts", "../test-utils"]
+}
